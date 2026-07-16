@@ -1,0 +1,235 @@
+<Window x:Class="DANVIS_AXIS_ANALYZE.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:DANVIS_AXIS_ANALYZE"
+        mc:Ignorable="d"
+        Title="DANVIS Axis Analyze Dashboard" Height="760" Width="1100"
+        Background="#121214" Foreground="#E2E8F0"
+        WindowStartupLocation="CenterScreen">
+    
+    <Window.Resources>
+        <!-- Modern Scrollbar Style -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="#1A1A1E"/>
+            <Setter Property="BorderBrush" Value="#2A2A30"/>
+        </Style>
+
+        <!-- Premium Button Style -->
+        <Style x:Key="HeaderButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="15,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" CornerRadius="6" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3B82F6"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#4B5563"/>
+                                <Setter Property="Foreground" Value="#9CA3AF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle Switch Checkbox Style -->
+        <Style x:Key="ModernToggleStyle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal">
+                            <BulletDecorator>
+                                <BulletDecorator.Bullet>
+                                    <Grid Width="46" Height="22">
+                                        <Border x:Name="backgroundBorder" CornerRadius="11" Background="#374151" BorderThickness="0"/>
+                                        <Ellipse x:Name="thumb" Fill="White" Width="16" Height="16" HorizontalAlignment="Left" Margin="3,0,0,0">
+                                            <Ellipse.RenderTransform>
+                                                <TranslateTransform X="0" Y="0"/>
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Grid>
+                                </BulletDecorator.Bullet>
+                            </BulletDecorator>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="backgroundBorder" Property="Background" Value="#10B981"/>
+                                <Trigger.EnterActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="24" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.EnterActions>
+                                <Trigger.ExitActions>
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="thumb" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.15"/>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </Trigger.ExitActions>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <!-- Control Header -->
+            <RowDefinition Height="Auto"/>
+            <!-- Main Graph Zone -->
+            <RowDefinition Height="*"/>
+            <!-- Footer Status -->
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header Panel -->
+        <Border Grid.Row="0" Background="#1E1E22" CornerRadius="8" Padding="15" Margin="0,0,0,15" BorderBrush="#2D2D35" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: File Action -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Open File (DEFAULT.txt)" Click="OpenFile_Click" Style="{StaticResource HeaderButtonStyle}"/>
+                    <StackPanel Margin="15,0,0,0" VerticalAlignment="Center">
+                        <TextBlock x:Name="txtFileName" Text="No file loaded" FontWeight="Bold" FontSize="14" Foreground="#F3F4F6"/>
+                        <TextBlock x:Name="txtFileStats" Text="Open a motion log file to begin" FontSize="11" Foreground="#9CA3AF" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right: View Controls -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Fit to Screen Switch -->
+                    <CheckBox x:Name="chkFitToWidth" IsChecked="True" Checked="chkFitToWidth_Changed" Unchecked="chkFitToWidth_Changed" 
+                              Style="{StaticResource ModernToggleStyle}">
+                        <TextBlock Text="Fit to Width" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </CheckBox>
+
+                    <!-- Separator -->
+                    <Border Width="1" Background="#2D2D35" Margin="20,5" Height="25"/>
+
+                    <!-- Zoom Controls (Only shown/enabled when not fitting width) -->
+                    <StackPanel x:Name="panelZoom" Orientation="Horizontal" Visibility="Collapsed" VerticalAlignment="Center">
+                        <TextBlock Text="Zoom (Points):" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,10,0" Foreground="#9CA3AF"/>
+                        <Slider x:Name="sliderZoom" Width="150" Minimum="50" Maximum="2000" Value="500" 
+                                IsSnapToTickEnabled="True" TickFrequency="10" ValueChanged="sliderZoom_ValueChanged" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="lblZoomVal" Text="500" FontWeight="Bold" Width="40" Margin="10,0,0,0" VerticalAlignment="Center" Foreground="#F3F4F6"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Main Chart Stack Area -->
+        <Border Grid.Row="1" Background="#18181B" CornerRadius="8" Padding="5" BorderBrush="#2D2D35" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <!-- Stacked Charts Grid -->
+                    <RowDefinition Height="*"/>
+                    <!-- Scroll Bar for zooming -->
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" x:Name="ChartsGrid" MouseMove="ChartsGrid_MouseMove" MouseLeave="ChartsGrid_MouseLeave" MouseWheel="ChartsGrid_MouseWheel">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="45"/>
+                    </Grid.RowDefinitions>
+
+                    <local:ChartControl Grid.Row="0" x:Name="ChartC1" AxisName="C1 Position" LineColor="#3B82F6" Margin="0,2"
+                                        Data="{Binding Data, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        StartIndex="{Binding StartIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        EndIndex="{Binding EndIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMin="{Binding C1Min, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMax="{Binding C1Max, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        HoverIndex="{Binding HoverIndex, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <local:ChartControl Grid.Row="1" x:Name="ChartC2" AxisName="C2 Position" LineColor="#10B981" Margin="0,2"
+                                        Data="{Binding Data, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        StartIndex="{Binding StartIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        EndIndex="{Binding EndIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMin="{Binding C2Min, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMax="{Binding C2Max, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        HoverIndex="{Binding HoverIndex, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <local:ChartControl Grid.Row="2" x:Name="ChartX5" AxisName="X5 Position" LineColor="#F59E0B" Margin="0,2"
+                                        Data="{Binding Data, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        StartIndex="{Binding StartIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        EndIndex="{Binding EndIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMin="{Binding X5Min, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMax="{Binding X5Max, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        HoverIndex="{Binding HoverIndex, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <local:ChartControl Grid.Row="3" x:Name="ChartX6" AxisName="X6 Position" LineColor="#EC4899" Margin="0,2"
+                                        Data="{Binding Data, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        StartIndex="{Binding StartIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        EndIndex="{Binding EndIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMin="{Binding X6Min, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        GlobalMax="{Binding X6Max, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        HoverIndex="{Binding HoverIndex, RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <local:ElementZoneControl Grid.Row="4" x:Name="ZoneControl" Margin="0,2"
+                                              Data="{Binding Data, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              StartIndex="{Binding StartIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              EndIndex="{Binding EndIndex, RelativeSource={RelativeSource AncestorType=Window}}"
+                                              HoverIndex="{Binding HoverIndex, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </Grid>
+
+                <!-- Scroll Bar for Zoom Panning (only shown when not FitToWidth) -->
+                <ScrollBar Grid.Row="1" x:Name="graphScrollBar" Orientation="Horizontal" Height="16" Margin="60,4,20,4"
+                           Visibility="Collapsed" Scroll="graphScrollBar_Scroll"/>
+            </Grid>
+        </Border>
+
+        <!-- Footer / Live Telemetry Bar -->
+        <Border Grid.Row="2" Background="#1E1E22" CornerRadius="6" Padding="12" Margin="0,15,0,0" BorderBrush="#2D2D35" BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Live Coordinate Tracker -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#2563EB" CornerRadius="4" Padding="6,3" VerticalAlignment="Center">
+                        <TextBlock Text="LIVE DATA" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                    </Border>
+                    <TextBlock x:Name="txtLiveCoordinate" Text="Hover over graph to view coordinates" 
+                               FontSize="13" Foreground="#CBD5E1" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <!-- App Info -->
+                <TextBlock Grid.Column="1" Text="Use Mouse Wheel to Zoom In/Out" HorizontalAlignment="Right" 
+                           FontSize="11" Foreground="#6B7280" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
